@@ -1,10 +1,26 @@
-﻿__pycache__/
+﻿
+# Python cache files
+__pycache__/
 *.py[cod]
+
+# Virtual environments
 .venv/
 venv/
 env/
+
+# Environment variables
 .env
+
+# Log files
 *.log
+
+# Uploaded images and temporary files
 uploads/*
+!uploads/.gitkeep
+
+# Operating system files
 .DS_Store
 Thumbs.db
+
+# Original TensorFlow Keras model (keep locally, do not upload)
+*.keras

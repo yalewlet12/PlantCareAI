@@ -1,5 +1,6 @@
-flask
-tensorflow
+
+Flask
 numpy
-pillow
+Pillow
 gunicorn
+ai-edge-litert

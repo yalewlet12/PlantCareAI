@@ -2,10 +2,10 @@
 import os
 import uuid
 import numpy as np
-import tensorflow as tf
 
 from flask import Flask, render_template, request, jsonify
 from PIL import Image, UnidentifiedImageError
+from ai_edge_litert.interpreter import Interpreter
 
 # ==========================================
 # 1. APPLICATION CONFIGURATION
@@ -20,7 +20,7 @@ IMAGE_SIZE = (224, 224)
 MODEL_PATH = os.path.join(
     BASE_DIR,
     "model",
-    "PlantDisease_Classification.keras"
+    "PlantDisease_Classification.tflite"
 )
 
 UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
@@ -43,26 +43,36 @@ CLASS_NAMES = [
 
 
 # ==========================================
-# 3. LOAD TRAINED MODEL
+# 3. LOAD TFLITE MODEL
 # ==========================================
 
 if not os.path.isfile(MODEL_PATH):
     raise FileNotFoundError(
-        f"Model file not found: {MODEL_PATH}"
+        f"TFLite model not found: {MODEL_PATH}"
     )
 
-print("\nLoading PlantCare AI model...")
+print("\nLoading PlantCare AI TFLite model...")
 
-model = tf.keras.models.load_model(MODEL_PATH)
+interpreter = Interpreter(
+    model_path=MODEL_PATH
+)
 
-print("Model loaded successfully!")
-print("Model input shape:", model.input_shape)
-print("Model output shape:", model.output_shape)
+interpreter.allocate_tensors()
 
-if model.output_shape[-1] != len(CLASS_NAMES):
+input_details = interpreter.get_input_details()
+output_details = interpreter.get_output_details()
+
+if tuple(input_details[0]["shape"]) != (1, 224, 224, 3):
+    raise ValueError("Unexpected model input shape.")
+
+if output_details[0]["shape"][-1] != len(CLASS_NAMES):
     raise ValueError(
         "Model output does not match the four disease classes."
     )
+
+print("TFLite model loaded successfully!")
+print("Model input shape:", input_details[0]["shape"])
+print("Model output shape:", output_details[0]["shape"])
 
 
 # ==========================================
@@ -84,20 +94,23 @@ def allowed_file(filename):
 
 def prepare_image(image_path):
 
-    image = tf.keras.utils.load_img(
-        image_path,
-        target_size=IMAGE_SIZE,
-        color_mode="rgb"
-    )
+    image = Image.open(
+        image_path
+    ).convert("RGB")
 
-    image_array = tf.keras.utils.img_to_array(image)
+    image = image.resize(IMAGE_SIZE)
+
+    image_array = np.asarray(
+        image,
+        dtype=np.float32
+    )
 
     image_array = np.expand_dims(
         image_array,
         axis=0
     )
 
-    # Do not divide by 255 here.
+    # Do not divide by 255.
     # The trained model already includes Rescaling(1./255).
 
     return image_array
@@ -111,18 +124,28 @@ def predict_disease(image_path):
 
     image_array = prepare_image(image_path)
 
-    predictions = model.predict(
-        image_array,
-        verbose=0
+    interpreter.set_tensor(
+        input_details[0]["index"],
+        image_array
+    )
+
+    interpreter.invoke()
+
+    predictions = interpreter.get_tensor(
+        output_details[0]["index"]
     )
 
     scores = predictions[0]
 
-    predicted_index = int(np.argmax(scores))
+    predicted_index = int(
+        np.argmax(scores)
+    )
 
     predicted_disease = CLASS_NAMES[predicted_index]
 
-    confidence = float(scores[predicted_index]) * 100
+    confidence = float(
+        scores[predicted_index]
+    ) * 100
 
     print("\n========== MODEL DIAGNOSTICS ==========")
 
@@ -192,7 +215,7 @@ def predict():
             filename
         )
 
-        # Open and validate uploaded image
+        # Validate uploaded image
         image = Image.open(uploaded_file.stream)
 
         image.verify()
@@ -245,10 +268,15 @@ def predict():
         if image_path and os.path.exists(image_path):
 
             try:
+
                 os.remove(image_path)
 
             except OSError:
-                print("Could not remove temporary upload:", image_path)
+
+                print(
+                    "Could not remove temporary upload:",
+                    image_path
+                )
 
 
 # ==========================================
