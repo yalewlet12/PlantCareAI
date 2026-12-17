@@ -1,0 +1,710 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PlantCare AI | Tomato Disease Detection</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <header class="navbar">
+
+        <a href="#home" class="logo">
+            🌿 PlantCare <span>AI</span>
+        </a>
+
+        <button
+            class="menu-toggle"
+            id="menuToggle"
+            type="button"
+            aria-label="Open navigation"
+            aria-expanded="false">
+
+            <span></span>
+            <span></span>
+            <span></span>
+
+        </button>
+
+        <nav id="mainNav">
+
+            <a href="#home">Home</a>
+            <a href="#detect">Detect Disease</a>
+            <a href="#about">About</a>
+
+        </nav>
+
+    </header>
+
+
+    <!-- HERO SECTION -->
+    <section class="hero" id="home">
+
+        <div class="hero-content">
+
+            <span class="tag">
+                SMART AGRICULTURE TECHNOLOGY
+            </span>
+
+            <h1>
+                Protect Your Tomato Plants
+                <span>With Artificial Intelligence</span>
+            </h1>
+
+            <p>
+                Detect common tomato leaf diseases using our
+                deep learning image classification system.
+                Upload a leaf image and receive an AI prediction.
+            </p>
+
+            <a href="#detect" class="hero-button">
+                Start Detection →
+            </a>
+
+            <div class="hero-features">
+
+                <div>
+                    <strong>4</strong>
+                    <span>Disease Classes</span>
+                </div>
+
+                <div>
+                    <strong>AI</strong>
+                    <span>Deep Learning</span>
+                </div>
+
+                <div>
+                    <strong>Fast</strong>
+                    <span>Image Analysis</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- DETECTION SECTION -->
+    <section class="detect-section" id="detect">
+
+        <div class="section-heading">
+
+            <span class="tag">
+                AI DISEASE CLASSIFICATION
+            </span>
+
+            <h2>Tomato Leaf Disease Detection</h2>
+
+            <p>
+                Upload a clear tomato leaf image to analyze it
+                with our trained AI model.
+            </p>
+
+        </div>
+
+
+        <div class="upload-card">
+
+            <div class="upload-icon">📸</div>
+
+            <h3>Upload Your Tomato Leaf</h3>
+
+            <p>
+                Supported formats: JPG, JPEG and PNG.
+                Maximum image size: 5 MB.
+            </p>
+
+
+            <!-- IMAGE UPLOAD FORM -->
+            <form id="uploadForm" enctype="multipart/form-data">
+
+                <label for="fileInput" class="file-label">
+                    📁 Choose Leaf Image
+                </label>
+
+                <input
+                    type="file"
+                    id="fileInput"
+                    name="file"
+                    accept=".jpg,.jpeg,.png"
+                    required
+                >
+
+
+                <!-- IMAGE PREVIEW -->
+                <div class="preview-container">
+
+                    <img
+                        id="preview"
+                        alt="Selected tomato leaf preview"
+                    >
+
+                </div>
+
+
+                <!-- ANALYZE BUTTON -->
+                <button type="submit" id="submitButton">
+                    Analyze Image →
+                </button>
+
+            </form>
+
+
+            <!-- PREDICTION RESULT -->
+            <div
+                id="result"
+                class="result-box"
+                aria-live="polite">
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ABOUT SECTION -->
+    <section class="about-section" id="about">
+
+        <div class="section-heading">
+
+            <span class="tag">
+                ABOUT OUR PROJECT
+            </span>
+
+            <h2>Understanding Tomato Leaf Diseases</h2>
+
+            <p>
+                PlantCare AI uses deep learning to classify images
+                into four tomato leaf disease categories.
+            </p>
+
+        </div>
+
+
+        <div class="disease-grid">
+
+
+            <!-- EARLY BLIGHT -->
+            <div class="disease-card">
+
+                <span>🍂</span>
+
+                <h3>Early Blight</h3>
+
+                <p>
+                    A fungal disease that commonly causes
+                    brown spots and target-like patterns
+                    on tomato leaves.
+                </p>
+
+            </div>
+
+
+            <!-- LATE BLIGHT -->
+            <div class="disease-card">
+
+                <span>🦠</span>
+
+                <h3>Late Blight</h3>
+
+                <p>
+                    A serious disease that can cause
+                    dark lesions and rapid damage
+                    to tomato foliage.
+                </p>
+
+            </div>
+
+
+            <!-- LEAF MOLD -->
+            <div class="disease-card">
+
+                <span>🌱</span>
+
+                <h3>Leaf Mold</h3>
+
+                <p>
+                    A disease associated with leaf discoloration
+                    and mold growth, especially in humid conditions.
+                </p>
+
+            </div>
+
+
+            <!-- SEPTORIA LEAF SPOT -->
+            <div class="disease-card">
+
+                <span>🍃</span>
+
+                <h3>Septoria Leaf Spot</h3>
+
+                <p>
+                    A fungal disease that produces small
+                    circular spots on tomato leaves.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer>
+
+        <div class="footer-logo">
+            🌿 PlantCare AI
+        </div>
+
+        <p>
+            Group Five Plant Disease Classification Project
+        </p>
+
+        <p>
+            Powered by Artificial Intelligence and Deep Learning
+        </p>
+
+        <small>
+            © 2026 PlantCare AI. All rights reserved.
+        </small>
+
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        // =================================
+        // MOBILE NAVIGATION
+        // =================================
+
+        const menuToggle =
+            document.getElementById("menuToggle");
+
+        const mainNav =
+            document.getElementById("mainNav");
+
+
+        menuToggle.addEventListener("click", function () {
+
+            const isOpen =
+                mainNav.classList.toggle("show");
+
+            menuToggle.setAttribute(
+                "aria-expanded",
+                String(isOpen)
+            );
+
+            menuToggle.setAttribute(
+                "aria-label",
+                isOpen ? "Close navigation" : "Open navigation"
+            );
+
+        });
+
+
+        // CLOSE MENU WHEN A LINK IS CLICKED
+
+        mainNav.querySelectorAll("a").forEach(function (link) {
+
+            link.addEventListener("click", function () {
+
+                mainNav.classList.remove("show");
+
+                menuToggle.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+
+                menuToggle.setAttribute(
+                    "aria-label",
+                    "Open navigation"
+                );
+
+            });
+
+        });
+
+
+        // =================================
+        // ELEMENT REFERENCES
+        // =================================
+
+        const uploadForm =
+            document.getElementById("uploadForm");
+
+        const fileInput =
+            document.getElementById("fileInput");
+
+        const preview =
+            document.getElementById("preview");
+
+        const result =
+            document.getElementById("result");
+
+        const submitButton =
+            document.getElementById("submitButton");
+
+
+        // =================================
+        // DISEASE INFORMATION
+        // =================================
+
+        const diseaseInformation = {
+
+            "Early blight": {
+
+                description:
+                    "Early blight is a fungal disease that can cause brown spots and damage to tomato leaves.",
+
+                recommendation:
+                    "Remove severely affected leaves, avoid overhead watering, and improve airflow around plants."
+
+            },
+
+
+            "Late blight": {
+
+                description:
+                    "Late blight is a serious tomato disease that can cause dark lesions and rapid leaf damage.",
+
+                recommendation:
+                    "Remove infected plant material, avoid wetting foliage, and seek appropriate local agricultural advice."
+
+            },
+
+
+            "Leaf Mold": {
+
+                description:
+                    "Leaf mold is associated with humid conditions and can cause yellow areas and mold growth on leaves.",
+
+                recommendation:
+                    "Improve ventilation, reduce excess humidity, and avoid unnecessary leaf wetness."
+
+            },
+
+
+            "Septoria leaf spot": {
+
+                description:
+                    "Septoria leaf spot causes small circular lesions on tomato leaves.",
+
+                recommendation:
+                    "Remove affected leaves, avoid overhead irrigation, and keep plant debris away from growing areas."
+
+            }
+
+        };
+
+
+        // =================================
+        // IMAGE PREVIEW
+        // =================================
+
+        let currentImageURL = null;
+
+
+        fileInput.addEventListener("change", function () {
+
+            const file = this.files[0];
+
+            result.innerHTML = "";
+
+
+            if (currentImageURL) {
+
+                URL.revokeObjectURL(currentImageURL);
+                currentImageURL = null;
+
+            }
+
+
+            preview.style.display = "none";
+
+
+            if (!file) {
+                return;
+            }
+
+
+            // CHECK IMAGE FORMAT
+
+            const allowedTypes = [
+                "image/jpeg",
+                "image/png"
+            ];
+
+
+            if (!allowedTypes.includes(file.type)) {
+
+                result.textContent =
+                    "Please select a JPG, JPEG, or PNG image.";
+
+                fileInput.value = "";
+
+                return;
+
+            }
+
+
+            // CHECK IMAGE SIZE
+
+            if (file.size > 5 * 1024 * 1024) {
+
+                result.textContent =
+                    "Image size must be less than 5 MB.";
+
+                fileInput.value = "";
+
+                return;
+
+            }
+
+
+            // SHOW IMAGE PREVIEW
+
+            currentImageURL =
+                URL.createObjectURL(file);
+
+            preview.src = currentImageURL;
+
+            preview.style.display = "block";
+
+        });
+
+
+        // =================================
+        // IMAGE PREDICTION
+        // =================================
+
+        uploadForm.addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+
+            if (!fileInput.files.length) {
+
+                result.textContent =
+                    "Please select a tomato leaf image.";
+
+                return;
+
+            }
+
+
+            const formData = new FormData(uploadForm);
+
+
+            // LOADING MESSAGE
+
+            result.innerHTML = `
+                <p class="loading-message">
+                    🌿 AI is analyzing your image. Please wait...
+                </p>
+            `;
+
+
+            submitButton.disabled = true;
+
+            submitButton.textContent = "Analyzing...";
+
+
+            try {
+
+                // SEND IMAGE TO FLASK BACKEND
+
+                const response = await fetch("/predict", {
+
+                    method: "POST",
+
+                    body: formData
+
+                });
+
+
+                const data = await response.json();
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.error || "Prediction failed."
+                    );
+
+                }
+
+
+                // GET PREDICTION
+
+                const disease = data.disease;
+
+                const confidence =
+                    Number(data.confidence);
+
+
+                if (
+                    !Number.isFinite(confidence) ||
+                    confidence < 0 ||
+                    confidence > 100
+                ) {
+
+                    throw new Error(
+                        "The server returned an invalid confidence value."
+                    );
+
+                }
+
+
+                // GET DISEASE INFORMATION
+
+                const information =
+                    diseaseInformation[disease] || {
+
+                        description:
+                            "The model selected this disease category.",
+
+                        recommendation:
+                            "Consult a qualified agricultural expert for confirmation."
+
+                    };
+
+
+                // DISPLAY RESULT
+
+                result.innerHTML = `
+
+                    <div class="prediction-result">
+
+                        <span class="result-label">
+                            AI ANALYSIS COMPLETE
+                        </span>
+
+
+                        <h3>🌿 Prediction Result</h3>
+
+
+                        <div class="disease-result">
+
+                            <span>Detected Disease</span>
+
+                            <h2>${disease}</h2>
+
+                        </div>
+
+
+                        <!-- CONFIDENCE -->
+
+                        <div class="confidence-section">
+
+                            <div class="confidence-heading">
+
+                                <span>Model Confidence</span>
+
+                                <strong>
+                                    ${confidence.toFixed(2)}%
+                                </strong>
+
+                            </div>
+
+
+                            <div class="progress-background">
+
+                                <div
+                                    class="progress-fill"
+                                    style="width: ${confidence}%">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- DISEASE DESCRIPTION -->
+
+                        <div class="information-box">
+
+                            <h4>About This Disease</h4>
+
+                            <p>
+                                ${information.description}
+                            </p>
+
+                        </div>
+
+
+                        <!-- RECOMMENDATION -->
+
+                        <div class="recommendation-box">
+
+                            <h4>🌱 Suggested Actions</h4>
+
+                            <p>
+                                ${information.recommendation}
+                            </p>
+
+                        </div>
+
+
+                        <!-- MODEL LIMITATION WARNING -->
+
+                        <div class="warning-message">
+
+                            ⚠️ ${
+                                data.warning ||
+                                "This model is trained only on four tomato leaf diseases. Predictions for other plants are not reliable."
+                            }
+
+                        </div>
+
+
+                        <p class="disclaimer">
+
+                            AI predictions are not a substitute
+                            for professional plant disease diagnosis.
+
+                        </p>
+
+                    </div>
+
+                `;
+
+
+            } catch (error) {
+
+                result.innerHTML = `
+
+                    <div class="error-message">
+
+                        ⚠️ ${error.message}
+
+                    </div>
+
+                `;
+
+            } finally {
+
+                submitButton.disabled = false;
+
+                submitButton.textContent =
+                    "Analyze Image →";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>
